@@ -1,4 +1,4 @@
-// NetworkMonitor v2.1.0 — Surge iOS 6 / Mac 6.12+
+// NetworkMonitor v2.2.0 — Surge iOS 6 / Mac 6.12+
 // Read-only diagnostics. No MITM, no credentials, no rule or policy changes.
 (async function panel(http,api,network,utils,surge,done,delayTimer){
   const sleep=ms=>new Promise(r=>delayTimer(r,ms));
@@ -198,6 +198,8 @@
     for(const r of lat){const loc=r.id===path&&cc(region)?flag(region):nodeCC(r.name)?flag(nodeCC(r.name))+"（名称标记）":"地区未知";add(r.ok&&r.ms<=500&&loc!=="地区未知",clean(r.name,42), (r.ok?r.ms+" ms":r.status?"HTTP "+r.status:"超时/失败")+" · "+loc);}
     if(nodes.length>eligible.length)add(false,"节点样本","仅测前 "+eligible.length+"/"+nodes.length+" 个");
     lines.push("","更新："+new Date().toLocaleTimeString("zh-CN",{hour12:false}));
-    done({title:"网络安全与代理延迟 V2.1",content:lines.join("\n"),style:lines.some(x=>x.startsWith("🔴 "))?"alert":"info"});
+    const result={title:"网络安全与代理延迟 V2.2",content:lines.join("\n"),style:lines.some(x=>x.startsWith("🔴 "))?"alert":"info"};
+    try{$persistentStore.write(JSON.stringify({schema:1,updatedAt:Date.now(),content:result.content}),"NetworkMonitorWidgetSnapshot");}catch(e){}
+    done(result);
   }catch(e){done({title:"网络安全与代理延迟",content:"检测失败："+clean(e,150),style:"error"});}
 })($httpClient,$httpAPI,typeof $network==='undefined'?{}:$network,typeof $utils==='undefined'?{}:$utils,typeof $surge==='undefined'?{}:$surge,$done,setTimeout);
