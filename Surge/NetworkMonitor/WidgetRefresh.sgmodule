@@ -4,4 +4,4 @@
 #!version=1.0.0
 
 [Script]
-NetworkMonitorWidgetRefresh = type=cron,cronexp="*/15 * * * *",script-path=https://raw.githubusercontent.com/1922558420/quantumultx-claude-rules/main/Surge/NetworkMonitor/NetworkMonitor.js?v=2.2.0,timeout=35,script-update-interval=3600,control-api=1,wake-system=false
+NetworkMonitorWidgetRefresh = type=cron,cronexp="*/15 * * * *",script-path=https://raw.githubusercontent.com/1922558420/quantumultx-claude-rules/main/Surge/NetworkMonitor/NetworkMonitor.js?v=2.3.0,timeout=35,script-update-interval=3600,control-api=1,wake-system=false
