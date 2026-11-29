@@ -26,3 +26,6 @@ Surge → 模块 → 安装新模块 → 粘贴上面的 URL → 启用。iOS �
 4. 长按 iOS 主屏幕 → 编辑 → 添加小组件 → Scriptable → 大号 → 添加。长按组件编辑，选择脚本 Surge 网络监控。Parameter 可设 overview（默认）、dns、protocol、nodes；建议大号组件。When Interacting 可选运行脚本。
 5. 可选安装 [WidgetRefresh.sgmodule](./WidgetRefresh.sgmodule)，Surge 每15分钟尝试更新快照；系统休眠时可能错过。脚本在应用内可主动触发此 cron。若不安装，只需在 Surge 原面板刷新即可。Scriptable 请求15分钟更新，但 iOS 实际调度不保证。超过30分钟或 API 失败时标记旧数据，不把旧结果显示为实时安全状态。
 缓存通过 Surge 本机 API /v1/scripting/evaluate 读取，密码仅保存在 Scriptable Keychain，不写入仓库，也不需要 MITM。返回格式兼容结构化结果和编码日志，尚需真实设备验证；若提示无可读缓存，先确认 V2.2 和面板已刷新，再检查接口是否返回脚本结果。小组件不重新探测 DNS 或 IP，只读取面板数据。原检测服务仍与之前一样。
+
+## V2.3.0
+只测速 PROXY 策略组当前选中的具体节点（递归解析手动选择组，必要时通过只读 select API 获取当前选择）；IP/DNS/Claude 主动检测也使用同一节点。无法确认、选中 DIRECT/REJECT 或自动组无明确选择时跳过，不回退到首个节点，不测试未选节点。定时刷新模块同步升级，Scriptable 自动读取新快照，无需改脚本。旧版逐节点测速说明已由本节取代。
