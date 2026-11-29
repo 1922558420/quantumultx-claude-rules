@@ -18,3 +18,11 @@ Surge → 模块 → 安装新模块 → 粘贴上面的 URL → 启用。iOS �
 
 ## V2.1.0
 每项以 🟢（通过该项检查）或 🔴（未知、未通过或风险提示）显示；并不代表整体匿名或泄漏已发生。IP、DNS、ECS 按 GeoIP 或服务返回的国家代码显示旗帜，Anycast 归属不是实际机房位置。时区及语言地区与出口对照只是环境一致性提示；节点旗帜若未实测标记为名称标记。无地区意义的协议配置不添加虚构国旗。延迟超过500ms标红（性能提示）。DNS 请求使用明确 JSON Accept，失败显示 HTTP 状态；读取配置时使用 URL 查询参数及脱敏当前配置的回退接口，所有数据在本地解析，不上传配置。脚本更新采用版本化 URL，模块订阅不变。仅模拟测试，需实际 Surge 客户端验证。
+
+## V2.2.0：Scriptable 主屏幕小组件
+1. 更新原 NetworkMonitor 模块。启动 Surge、进入策略组并刷新原面板一次，写入本机快照。
+2. 在 Surge 当前配置的 [General] 中添加 `http-api = YOUR_OWN_STRONG_KEY@127.0.0.1:6171`。将 YOUR_OWN_STRONG_KEY 换成自设随机强密码。若已经启用 HTTP API，修改原行即可。仅绑定本机，不开 0.0.0.0；可显式设置 http-api-web-dashboard = false、http-api-mcp = false。此 API 拥有完整控制权限，请勿分享密码。
+3. 在 Scriptable 新建脚本，复制 [NetworkMonitorWidget.js](./NetworkMonitorWidget.js) 的完整内容并粘贴，命名 Surge 网络监控。运行脚本，输入 @ 前的密码，预览。
+4. 长按 iOS 主屏幕 → 编辑 → 添加小组件 → Scriptable → 大号 → 添加。长按组件编辑，选择脚本 Surge 网络监控。Parameter 可设 overview（默认）、dns、protocol、nodes；建议大号组件。When Interacting 可选运行脚本。
+5. 可选安装 [WidgetRefresh.sgmodule](./WidgetRefresh.sgmodule)，Surge 每15分钟尝试更新快照；系统休眠时可能错过。脚本在应用内可主动触发此 cron。若不安装，只需在 Surge 原面板刷新即可。Scriptable 请求15分钟更新，但 iOS 实际调度不保证。超过30分钟或 API 失败时标记旧数据，不把旧结果显示为实时安全状态。
+缓存通过 Surge 本机 API /v1/scripting/evaluate 读取，密码仅保存在 Scriptable Keychain，不写入仓库，也不需要 MITM。返回格式兼容结构化结果和编码日志，尚需真实设备验证；若提示无可读缓存，先确认 V2.2 和面板已刷新，再检查接口是否返回脚本结果。小组件不重新探测 DNS 或 IP，只读取面板数据。原检测服务仍与之前一样。
