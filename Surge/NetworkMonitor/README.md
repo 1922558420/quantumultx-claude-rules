@@ -12,3 +12,6 @@ Surge → 模块 → 安装新模块 → 粘贴上面的 URL → 启用。iOS �
 - WebRTC 仅从当前主 Rule 段识别显式 STUN 拒绝规则，不能证明拦截生效或 Safari/Chrome 无泄漏。浏览器真实检测：https://browserleaks.com/webrtc 。
 - 延迟为通过具体节点向 https://www.gstatic.com/generate_204 发出 HTTPS HEAD 请求至响应的耗时（204 成功）；不是 ICMP Ping，也不等于 Surge 内置测试值，最多同时测试前 8 个代理节点，避免过量并发。Claude HEAD 仅检查 HTTP 可达性，403/429 等也可能出现，不能证明账户状态。
 - 只使用内部只读 API 和主动 HTTP 探测，不启用外部 HTTP API、MITM 或 URL Rewrite，不修改路由，不读取账号凭据。脚本请求可在 Surge 日志中查看。
+
+## V2.0.0
+增加本地时区/UTC 偏移、脚本运行时区域语言、接口类型、蜂窝运营商、DNS 解析器地区、ECS 状态、加密 DNS 类型及证书设置、53 端口劫持、QUIC/UDP 回退、IPv6 VIF、ICMP 和 Include All Networks 的配置检查，以及 Claude/Anthropic 近期请求分流统计。所有配置检查仅代表主配置文字，不保证实际生效。ECS 仅在 DNS 服务明确返回可识别网段时显示；否则未验证。Wi-Fi 名称、BSSID、设备本地 IP 不展示或上传。历史日志只做本地聚合，不上传，不读取请求正文或凭据；仅明确记录 DIRECT 才计为直连，无法识别的策略计未知。记录不是完整审计。GPS、浏览器语言和指纹、真实 WebRTC/JA3/JA4 必须另行实测。未确认代理组最终节点时选择已知具体节点，避免不明确的直连路径。脚本更新时间间隔改为3600秒；面板刷新间隔仍为600秒。原订阅地址不变。
