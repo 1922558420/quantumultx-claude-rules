@@ -1,10 +1,10 @@
 #!name=网络安全与代理延迟
 #!desc=出口IP/ASN、DNS/ECS、时区/语言/运营商、STUN/QUIC/UDP/IPv6、Claude 分流与代理延迟。仅检测，不改分流，不启用 MITM。
 #!category=网络监控
-#!version=2.0.0
+#!version=2.1.0
 
 [Panel]
 NetworkMonitor = title="网络安全与代理延迟",content="点击刷新开始检测",style=info,script-name=NetworkMonitor,update-interval=600
 
 [Script]
-NetworkMonitor = type=generic,script-path=https://raw.githubusercontent.com/1922558420/quantumultx-claude-rules/main/Surge/NetworkMonitor/NetworkMonitor.js,timeout=35,script-update-interval=3600,control-api=1
+NetworkMonitor = type=generic,script-path=https://raw.githubusercontent.com/1922558420/quantumultx-claude-rules/main/Surge/NetworkMonitor/NetworkMonitor.js?v=2.1.0,timeout=35,script-update-interval=3600,control-api=1
