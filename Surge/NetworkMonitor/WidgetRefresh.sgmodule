@@ -1,0 +1,7 @@
+#!name=网络监控-桌面定时刷新
+#!desc=可选：每15分钟更新 NetworkMonitor 本机缓存，供 Scriptable 小组件读取。可能增加电量和流量消耗，不开启 MITM。
+#!category=网络监控
+#!version=1.0.0
+
+[Script]
+NetworkMonitorWidgetRefresh = type=cron,cronexp="*/15 * * * *",script-path=https://raw.githubusercontent.com/1922558420/quantumultx-claude-rules/main/Surge/NetworkMonitor/NetworkMonitor.js?v=2.2.0,timeout=35,script-update-interval=3600,control-api=1,wake-system=false
