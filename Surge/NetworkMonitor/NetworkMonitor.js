@@ -1,4 +1,4 @@
-// NetworkMonitor v2.2.0 — Surge iOS 6 / Mac 6.12+
+// NetworkMonitor v2.3.0 — Surge iOS 6 / Mac 6.12+
 // Read-only diagnostics. No MITM, no credentials, no rule or policy changes.
 (async function panel(http,api,network,utils,surge,done,delayTimer){
   const sleep=ms=>new Promise(r=>delayTimer(r,ms));
@@ -70,20 +70,30 @@
     const local=(Array.isArray(policies.proxies)?policies.proxies:[]).filter(n=>typeof n==="string"&&!/^(DIRECT|REJECT(?:-DROP|-TINYGIF)?|COMPATIBILITY|HYBRID)$/i.test(n)).map(n=>({name:n,id:n}));
     const external=(Array.isArray(policies["external-policies"])?policies["external-policies"]:[]).filter(n=>n&&typeof n.identifier==="string").map(n=>({name:clean(n.name||n.identifier),id:n.identifier}));
     const nodes=[...local,...external].filter((n,i,a)=>a.findIndex(x=>x.id===n.id)===i);
+    // Resolve the currently selected leaf of the PROXY group. Never guess the first node.
     let decisions={};try{decisions=surge.selectGroupDetails().decisions||{};}catch(e){}
     const groupNames=Array.isArray(policies["policy-groups"])?policies["policy-groups"]:[];
-    const group=groupNames.includes("PROXY")||Object.prototype.hasOwnProperty.call(decisions,"PROXY")?"PROXY":null;
-    // No unforced external requests: do not silently fall back to DIRECT.
-    let selected=group?decisions[group]:null;
-    let path=group|| (nodes[0]&&nodes[0].id);
-    let pathLabel=group|| (nodes[0]&&nodes[0].name);
-    let leaf=selected; const visited=new Set();
-    while(leaf&&decisions[leaf]&&!visited.has(leaf)){visited.add(leaf);leaf=decisions[leaf];}
-    // Only use a concrete, known proxy. Unknown group chains may include DIRECT.
-    if(group && leaf && nodes.some(n=>n.id===leaf)){path=leaf;pathLabel=group;}
-    else if(group && leaf && /^(DIRECT|REJECT.*)$/i.test(leaf)){path=null;}
-    else if(group){path=nodes[0]&&nodes[0].id;pathLabel=nodes[0]&&nodes[0].name;selected=null;leaf=null;}
-    const eligible=nodes.slice(0,8);
+    const group=[...Object.keys(decisions),...groupNames].find(n=>typeof n==="string"&&n.toUpperCase()==="PROXY")||null;
+    let selected=null,leaf=null,path=null;
+    let pathLabel=group||"PROXY 策略组未读取";
+    const visited=new Set();
+    let cursor=group;
+    while(cursor&&!visited.has(cursor)&&visited.size<8){
+      visited.add(cursor);
+      let choice=typeof decisions[cursor]==="string"?decisions[cursor]:null;
+      if(!choice){
+        const r=await call("/v1/policy_groups/select",{group_name:cursor});
+        choice=typeof r.policy==="string"?r.policy:null;
+      }
+      if(!choice)break;
+      if(!selected)selected=choice;
+      leaf=choice;
+      if(/^(DIRECT|REJECT(?:-DROP|-TINYGIF)?|COMPATIBILITY|HYBRID)$/i.test(choice))break;
+      if(nodes.some(n=>n.id===choice)){path=choice;break;}
+      cursor=choice;
+    }
+    const current=nodes.find(n=>n.id===path);
+    const eligible=current?[current]:[];
     const results=await Promise.all([
       path?req("https://api4.ipify.org/",path):Promise.resolve({}),
       path?req("https://api6.ipify.org/",path):Promise.resolve({}),
@@ -193,12 +203,11 @@
     add(Boolean(claude.ok&&claude.status>=200&&claude.status<400),"Claude",claude.ok?"HTTP "+claude.status+" · "+claude.ms+" ms · "+flag(region):"未取得响应");
     add(Boolean(claudeRows.length&&directCount===0&&unknown===0&&proxied===claudeRows.length),"Claude 分流",logsLabel+"（近期样本）");
     add(false,"GPS / 浏览器 / TLS 指纹","未实测");
-    head("代理延迟 · HTTPS 204");
-    if(!lat.length)add(false,"节点","未读取");
+    head("当前节点延迟 · HTTPS 204");
+    if(!lat.length)add(false,"当前节点","无法确认所选代理，已跳过测速");
     for(const r of lat){const loc=r.id===path&&cc(region)?flag(region):nodeCC(r.name)?flag(nodeCC(r.name))+"（名称标记）":"地区未知";add(r.ok&&r.ms<=500&&loc!=="地区未知",clean(r.name,42), (r.ok?r.ms+" ms":r.status?"HTTP "+r.status:"超时/失败")+" · "+loc);}
-    if(nodes.length>eligible.length)add(false,"节点样本","仅测前 "+eligible.length+"/"+nodes.length+" 个");
     lines.push("","更新："+new Date().toLocaleTimeString("zh-CN",{hour12:false}));
-    const result={title:"网络安全与代理延迟 V2.2",content:lines.join("\n"),style:lines.some(x=>x.startsWith("🔴 "))?"alert":"info"};
+    const result={title:"网络安全与代理延迟 V2.3",content:lines.join("\n"),style:lines.some(x=>x.startsWith("🔴 "))?"alert":"info"};
     try{$persistentStore.write(JSON.stringify({schema:1,updatedAt:Date.now(),content:result.content}),"NetworkMonitorWidgetSnapshot");}catch(e){}
     done(result);
   }catch(e){done({title:"网络安全与代理延迟",content:"检测失败："+clean(e,150),style:"error"});}
